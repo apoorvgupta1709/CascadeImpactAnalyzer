@@ -17,6 +17,17 @@ namespace CascadeImpactAnalyzer.Services
                 sb.AppendLine($"\"{row.Level}\",\"{EscapeCsv(row.ChildEntity)}\",\"{EscapeCsv(row.ChildDisplayName)}\",\"{EscapeCsv(row.RelationshipSchema)}\",\"{EscapeCsv(row.LookupAttribute)}\",\"{EscapeCsv(row.CascadeBehavior)}\",\"{row.AffectedCount}\",\"{EscapeCsv(row.RiskBadge)}\",\"{EscapeCsv(row.ActionTypeImpact)}\"");
             }
 
+            if (result.AffectedRecords != null && result.AffectedRecords.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("=== AFFECTED RECORDS DETAIL ===");
+                sb.AppendLine("Level,Child Table,Logical Name,Record Name,Record ID,Lookup Column,Relationship Schema,Cascade Action");
+                foreach (var rec in result.AffectedRecords)
+                {
+                    sb.AppendLine($"\"{rec.Level}\",\"{EscapeCsv(rec.EntityDisplayName)}\",\"{EscapeCsv(rec.EntityLogicalName)}\",\"{EscapeCsv(rec.RecordName)}\",\"{rec.RecordId}\",\"{EscapeCsv(rec.LookupAttributeName)}\",\"{EscapeCsv(rec.RelationshipSchemaName)}\",\"{EscapeCsv(rec.ActionImpact)}\"");
+                }
+            }
+
             File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
         }
 
@@ -83,6 +94,19 @@ namespace CascadeImpactAnalyzer.Services
                 sb.AppendLine($"<tr><td>{row.Level}</td><td><strong>{row.ChildDisplayName}</strong> ({row.ChildEntity})</td><td><code>{row.RelationshipSchema}</code></td><td>{row.LookupAttribute}</td><td>{row.CascadeBehavior}</td><td><strong>{row.AffectedCount:N0}</strong></td><td>{row.RiskBadge}</td></tr>");
             }
             sb.AppendLine("</tbody></table>");
+
+            if (result.AffectedRecords != null && result.AffectedRecords.Count > 0)
+            {
+                sb.AppendLine("<h2>Affected Records Inspector (Exact Record IDs)</h2>");
+                sb.AppendLine("<table>");
+                sb.AppendLine("<thead><tr><th>Level</th><th>Child Table</th><th>Record Name</th><th>Record ID (GUID)</th><th>Lookup Column</th><th>Relationship Schema</th><th>Action Impact</th></tr></thead>");
+                sb.AppendLine("<tbody>");
+                foreach (var rec in result.AffectedRecords)
+                {
+                    sb.AppendLine($"<tr><td>{rec.Level}</td><td><strong>{rec.EntityDisplayName}</strong> ({rec.EntityLogicalName})</td><td>{rec.RecordName}</td><td><code>{rec.RecordId}</code></td><td>{rec.LookupAttributeName}</td><td><code>{rec.RelationshipSchemaName}</code></td><td>{rec.ActionImpact}</td></tr>");
+                }
+                sb.AppendLine("</tbody></table>");
+            }
 
             sb.AppendLine("</div>");
             sb.AppendLine("</body></html>");

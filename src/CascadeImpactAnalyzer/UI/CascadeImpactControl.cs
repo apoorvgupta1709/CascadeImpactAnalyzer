@@ -131,14 +131,37 @@ namespace CascadeImpactAnalyzer.UI
             dgvBreakdown.RowTemplate.Height = 28;
             dgvBreakdown.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
             dgvBreakdown.GridColor = Color.FromArgb(226, 232, 240);
+            dgvBreakdown.CellDoubleClick += new DataGridViewCellEventHandler(this.dgvBreakdown_CellDoubleClick);
+
+            // Setup Affected Records Grid
+            dgvAffectedRecords.Columns.Clear();
+            dgvAffectedRecords.AutoGenerateColumns = false;
+
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lvl", DataPropertyName = "Level", FillWeight = 25, DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter } });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Child Table", DataPropertyName = "EntityDisplayName", FillWeight = 85 });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record Name / Display", DataPropertyName = "RecordName", FillWeight = 120, DefaultCellStyle = new DataGridViewCellStyle { Font = new Font("Segoe UI", 9F, FontStyle.Bold) } });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record ID (GUID)", DataPropertyName = "RecordId", FillWeight = 110, DefaultCellStyle = new DataGridViewCellStyle { Font = new Font("Consolas", 8.5F) } });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lookup Column", DataPropertyName = "LookupAttributeName", FillWeight = 70 });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Relationship Schema", DataPropertyName = "RelationshipSchemaName", FillWeight = 95 });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cascade Rule", DataPropertyName = "CascadeBehavior", FillWeight = 65 });
+            dgvAffectedRecords.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Action Impact", DataPropertyName = "ActionImpact", FillWeight = 75 });
+
+            dgvAffectedRecords.EnableHeadersVisualStyles = false;
+            dgvAffectedRecords.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(239, 246, 255);
+            dgvAffectedRecords.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(30, 58, 138);
+            dgvAffectedRecords.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvAffectedRecords.ColumnHeadersHeight = 32;
+            dgvAffectedRecords.RowTemplate.Height = 28;
+            dgvAffectedRecords.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            dgvAffectedRecords.GridColor = Color.FromArgb(226, 232, 240);
 
             // Setup Blockers Grid
             dgvBlockers.Columns.Clear();
             dgvBlockers.AutoGenerateColumns = false;
 
             dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Child Table", DataPropertyName = "ChildEntityDisplayName", FillWeight = 80 });
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Record Name", DataPropertyName = "ChildRecordName", FillWeight = 110 });
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record ID (GUID)", DataPropertyName = "ChildRecordId", FillWeight = 90 });
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Record Name", DataPropertyName = "ChildRecordName", FillWeight = 110, DefaultCellStyle = new DataGridViewCellStyle { Font = new Font("Segoe UI", 9F, FontStyle.Bold) } });
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record ID (GUID)", DataPropertyName = "ChildRecordId", FillWeight = 90, DefaultCellStyle = new DataGridViewCellStyle { Font = new Font("Consolas", 8.5F) } });
             dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lookup Column", DataPropertyName = "LookupAttributeName", FillWeight = 70 });
             dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Relationship", DataPropertyName = "RelationshipSchemaName", FillWeight = 90 });
 
@@ -423,7 +446,36 @@ namespace CascadeImpactAnalyzer.UI
             // 3. Render Breakdown Grid with Filter
             ApplyGridFilter();
 
-            // 4. Render Restrict Blockers Tab
+            // 4. Render Affected Records Tab
+            tpAffectedRecords.Text = $"🎯 Affected Records ({result.AffectedRecords.Count})";
+            if (result.AffectedRecords.Count > 0)
+            {
+                pnlNoAffectedRecords.Visible = false;
+                dgvAffectedRecords.Visible = true;
+                pnlAffectedToolbar.Visible = true;
+
+                // Populate Table Filter Dropdown
+                cbAffectedTableFilter.Items.Clear();
+                cbAffectedTableFilter.Items.Add($"-- All Tables ({result.AffectedRecords.Count}) --");
+
+                var uniqueTables = result.AffectedRecords
+                    .GroupBy(r => r.EntityDisplayName)
+                    .Select(g => $"{g.Key} ({g.Count()})")
+                    .OrderBy(name => name);
+
+                cbAffectedTableFilter.Items.AddRange(uniqueTables.ToArray());
+                cbAffectedTableFilter.SelectedIndex = 0;
+
+                ApplyAffectedGridFilter();
+            }
+            else
+            {
+                pnlNoAffectedRecords.Visible = true;
+                dgvAffectedRecords.Visible = false;
+                pnlAffectedToolbar.Visible = false;
+            }
+
+            // 5. Render Restrict Blockers Tab
             tpBlockers.Text = $"🛑 Restrict Delete Blockers ({result.RestrictBlockers.Count})";
             if (result.RestrictBlockers.Count > 0)
             {
@@ -440,7 +492,7 @@ namespace CascadeImpactAnalyzer.UI
                 pnlBlockersToolbar.Visible = false;
             }
 
-            // 5. Render POA Tab
+            // 6. Render POA Tab
             if (result.Operation == CascadeOperation.Share || result.Operation == CascadeOperation.Unshare)
             {
                 lblPoaDetails.Text = $@"Action: {result.Operation}
@@ -460,7 +512,7 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
                 lblPoaDetails.Text = $"POA table inflation applies primarily to 'Share' and 'Unshare' actions.\nCurrent action is '{result.Operation}'.";
             }
 
-            // 6. Populate Recommendations Tab
+            // 7. Populate Recommendations Tab
             txtRecommendations.Clear();
             txtRecommendations.AppendText("========================================================================\r\n");
             txtRecommendations.AppendText($"CASCADE IMPACT PRE-FLIGHT AUDIT: {result.TargetEntityDisplayName} ({result.Operation})\r\n");
@@ -479,6 +531,10 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
             if (result.RestrictBlockers.Count > 0)
             {
                 tcResults.SelectedTab = tpBlockers;
+            }
+            else if (result.AffectedRecords.Count > 0)
+            {
+                // Select affected records tab or breakdown tab
             }
         }
 
@@ -557,6 +613,20 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
                 treeNode.ForeColor = Color.FromArgb(100, 116, 139);
             }
 
+            // Add sample affected record nodes under this table node for drill-down!
+            if (node.SampleRecords != null && node.SampleRecords.Count > 0)
+            {
+                foreach (var rec in node.SampleRecords)
+                {
+                    var recNode = new TreeNode($"📄 {rec.RecordName} [{rec.RecordId}]")
+                    {
+                        Tag = rec,
+                        ForeColor = Color.FromArgb(51, 65, 85)
+                    };
+                    treeNode.Nodes.Add(recNode);
+                }
+            }
+
             foreach (var child in node.Children)
             {
                 var childTreeNode = CreateTreeNode(child, onlyImpacted);
@@ -605,6 +675,39 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
 
             lblGridCounter.Text = $"Showing {list.Count} of {_lastResult.BreakdownRows.Count} relationships";
             ColorizeBreakdownGrid();
+        }
+
+        private void ApplyAffectedGridFilter()
+        {
+            if (_lastResult == null || _lastResult.AffectedRecords == null) return;
+
+            var filtered = _lastResult.AffectedRecords.AsEnumerable();
+
+            // Filter by Selected Table Dropdown
+            if (cbAffectedTableFilter.SelectedIndex > 0 && cbAffectedTableFilter.SelectedItem != null)
+            {
+                string sel = cbAffectedTableFilter.SelectedItem.ToString();
+                int parenIdx = sel.LastIndexOf('(');
+                string tableName = parenIdx > 0 ? sel.Substring(0, parenIdx).Trim() : sel.Trim();
+                filtered = filtered.Where(r => r.EntityDisplayName.Equals(tableName, StringComparison.OrdinalIgnoreCase));
+            }
+
+            // Filter by Search Text
+            string search = txtAffectedSearch.Text.Trim();
+            if (!string.IsNullOrEmpty(search))
+            {
+                filtered = filtered.Where(r =>
+                    r.RecordName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    r.RecordId.ToString().IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    r.EntityDisplayName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    r.RelationshipSchemaName.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            var list = filtered.ToList();
+            dgvAffectedRecords.DataSource = null;
+            dgvAffectedRecords.DataSource = list;
+
+            lblAffectedCounter.Text = $"Showing {list.Count} of {_lastResult.AffectedRecords.Count} records";
         }
 
         private void ColorizeBreakdownGrid()
@@ -662,9 +765,127 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
             ApplyGridFilter();
         }
 
+        private void cbAffectedTableFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyAffectedGridFilter();
+        }
+
+        private void txtAffectedSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplyAffectedGridFilter();
+        }
+
+        private void dgvBreakdown_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0 || _lastResult == null) return;
+            var row = dgvBreakdown.Rows[e.RowIndex].DataBoundItem as RelationshipBreakdownRow;
+            if (row != null && row.AffectedCount > 0)
+            {
+                // Switch to Affected Records tab and filter by this table
+                tcResults.SelectedTab = tpAffectedRecords;
+                for (int i = 0; i < cbAffectedTableFilter.Items.Count; i++)
+                {
+                    if (cbAffectedTableFilter.Items[i].ToString().StartsWith(row.ChildDisplayName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        cbAffectedTableFilter.SelectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void btnCopySelectedRecordId_Click(object sender, EventArgs e)
+        {
+            if (dgvAffectedRecords.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a record from the grid first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var item = dgvAffectedRecords.SelectedRows[0].DataBoundItem as AffectedRecordItem;
+            if (item != null)
+            {
+                Clipboard.SetText(item.RecordId.ToString());
+                tslStatus.Text = $"Copied Record ID to clipboard: {item.RecordId}";
+                MessageBox.Show($"Copied Record ID to clipboard:\r\n\r\nTable: {item.EntityDisplayName}\r\nName: {item.RecordName}\r\nID: {item.RecordId}", "Record ID Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void btnCopyAllAffectedIds_Click(object sender, EventArgs e)
+        {
+            if (_lastResult == null || _lastResult.AffectedRecords.Count == 0) return;
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Level\tTable\tRecord Name\tRecord ID\tLookup Column\tRelationship\tCascade Action");
+            foreach (var rec in _lastResult.AffectedRecords)
+            {
+                sb.AppendLine($"{rec.Level}\t{rec.EntityDisplayName}\t{rec.RecordName}\t{rec.RecordId}\t{rec.LookupAttributeName}\t{rec.RelationshipSchemaName}\t{rec.ActionImpact}");
+            }
+
+            Clipboard.SetText(sb.ToString());
+            tslStatus.Text = $"Copied {_lastResult.AffectedRecords.Count} affected record ID(s) to clipboard.";
+            MessageBox.Show($"Copied {_lastResult.AffectedRecords.Count} affected record ID(s) to clipboard.", "Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void btnOpenRecordInBrowser_Click(object sender, EventArgs e)
+        {
+            if (dgvAffectedRecords.SelectedRows.Count == 0)
+            {
+                MessageBox.Show("Please select a record from the grid first.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var item = dgvAffectedRecords.SelectedRows[0].DataBoundItem as AffectedRecordItem;
+            if (item != null)
+            {
+                OpenRecordInBrowser(item.EntityLogicalName, item.RecordId);
+            }
+        }
+
+        private void dgvAffectedRecords_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex < 0) return;
+            var item = dgvAffectedRecords.Rows[e.RowIndex].DataBoundItem as AffectedRecordItem;
+            if (item != null)
+            {
+                OpenRecordInBrowser(item.EntityLogicalName, item.RecordId);
+            }
+        }
+
+        private void OpenRecordInBrowser(string entityLogicalName, Guid recordId)
+        {
+            try
+            {
+                string baseUrl = ConnectionDetail?.WebApplicationUrl ?? ConnectionDetail?.ServerName ?? string.Empty;
+                if (!string.IsNullOrEmpty(baseUrl))
+                {
+                    if (!baseUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                        !baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    {
+                        baseUrl = "https://" + baseUrl;
+                    }
+
+                    string fullUrl = $"{baseUrl.TrimEnd('/')}/main.aspx?etn={entityLogicalName}&id={recordId}&pagetype=entityrecord";
+                    Process.Start(new ProcessStartInfo(fullUrl) { UseShellExecute = true });
+                    tslStatus.Text = $"Opened record in browser: {recordId}";
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to open browser: {ex.Message}", "Browser Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+
+            MessageBox.Show($"Record Details:\r\n\r\nEntity: {entityLogicalName}\r\nRecord ID: {recordId}", "Record Details", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         private void tvCascadeHierarchy_AfterSelect(object sender, TreeViewEventArgs e)
         {
-            if (e.Node?.Tag is CascadeTreeNode node)
+            if (e.Node?.Tag is AffectedRecordItem rec)
+            {
+                tslStatus.Text = $"Selected Record: {rec.RecordName} [{rec.RecordId}] | Table: {rec.EntityDisplayName} ({rec.EntityLogicalName})";
+            }
+            else if (e.Node?.Tag is CascadeTreeNode node)
             {
                 tslStatus.Text = $"Selected Node: {node.EntityDisplayName} ({node.EntityLogicalName}) | Direct Records: {node.DirectRecordCount:N0} | Total Subtree: {node.TotalSubtreeRecordCount:N0}";
             }
@@ -691,7 +912,7 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
             if (e.RowIndex < _lastResult.RestrictBlockers.Count)
             {
                 var blocker = _lastResult.RestrictBlockers[e.RowIndex];
-                MessageBox.Show($"Blocking Record Details:\r\n\r\nEntity: {blocker.ChildEntityDisplayName} ({blocker.ChildEntity})\r\nRecord Name: {blocker.ChildRecordName}\r\nRecord ID: {blocker.ChildRecordId}\r\nLookup Column: {blocker.LookupAttributeName}\r\nRelationship: {blocker.RelationshipSchemaName}\r\n\r\nResolution: To permit deletion of the parent, delete or re-assign this child record first.", "RestrictDelete Blocker Inspector", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                OpenRecordInBrowser(blocker.ChildEntity, blocker.ChildRecordId);
             }
         }
 

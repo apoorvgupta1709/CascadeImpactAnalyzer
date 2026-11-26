@@ -237,7 +237,32 @@ namespace CascadeImpactAnalyzer.Services
             return 0;
         }
 
-        public List<Entity> RetrieveChildRecordsSample(string referencingEntity, string referencingAttribute, Guid parentId, int limit = 20)
+        public string GetRecordDisplayName(Entity entity, string primaryNameAttr)
+        {
+            if (entity.Contains(primaryNameAttr) && entity[primaryNameAttr] != null && !string.IsNullOrWhiteSpace(entity[primaryNameAttr].ToString()))
+            {
+                return entity[primaryNameAttr].ToString();
+            }
+            if (entity.Contains("line1") && entity["line1"] != null)
+            {
+                return entity["line1"].ToString();
+            }
+            if (entity.Contains("subject") && entity["subject"] != null)
+            {
+                return entity["subject"].ToString();
+            }
+            if (entity.Contains("title") && entity["title"] != null)
+            {
+                return entity["title"].ToString();
+            }
+            if (entity.Contains("name") && entity["name"] != null)
+            {
+                return entity["name"].ToString();
+            }
+            return entity.Id.ToString();
+        }
+
+        public List<Entity> RetrieveChildRecordsSample(string referencingEntity, string referencingAttribute, Guid parentId, int limit = 50)
         {
             try
             {
@@ -259,7 +284,23 @@ namespace CascadeImpactAnalyzer.Services
             }
             catch
             {
-                return new List<Entity>();
+                try
+                {
+                    var query = new QueryExpression(referencingEntity)
+                    {
+                        ColumnSet = new ColumnSet(true),
+                        Criteria = new FilterExpression
+                        {
+                            Conditions = { new ConditionExpression(referencingAttribute, ConditionOperator.Equal, parentId) }
+                        },
+                        TopCount = limit
+                    };
+                    return _service.RetrieveMultiple(query).Entities.ToList();
+                }
+                catch
+                {
+                    return new List<Entity>();
+                }
             }
         }
 
@@ -325,7 +366,7 @@ namespace CascadeImpactAnalyzer.Services
                     childCount = QueryRecordCount(rel.ReferencingEntity, rel.ReferencingAttribute, recordId.Value);
                     if (childCount > 0)
                     {
-                        sampleRecords = RetrieveChildRecordsSample(rel.ReferencingEntity, rel.ReferencingAttribute, recordId.Value, 10);
+                        sampleRecords = RetrieveChildRecordsSample(rel.ReferencingEntity, rel.ReferencingAttribute, recordId.Value, 50);
                     }
                 }
 
@@ -337,7 +378,7 @@ namespace CascadeImpactAnalyzer.Services
 
                     foreach (var sample in sampleRecords)
                     {
-                        string recName = sample.Contains(nameAttr) ? sample[nameAttr]?.ToString() ?? string.Empty : sample.Id.ToString();
+                        string recName = GetRecordDisplayName(sample, nameAttr);
                         result.RestrictBlockers.Add(new BlockingRecordItem
                         {
                             ParentEntity = entityLogicalName,
@@ -369,12 +410,38 @@ namespace CascadeImpactAnalyzer.Services
                         TotalSubtreeRecordCount = childCount
                     };
 
+                    // Populate affected records for level 1
+                    if (sampleRecords.Count > 0)
+                    {
+                        var meta = GetEntityMetadata(rel.ReferencingEntity);
+                        string nameAttr = meta?.PrimaryNameAttribute ?? "name";
+
+                        foreach (var sample in sampleRecords)
+                        {
+                            string recName = GetRecordDisplayName(sample, nameAttr);
+                            var item = new AffectedRecordItem
+                            {
+                                Level = 1,
+                                EntityLogicalName = rel.ReferencingEntity,
+                                EntityDisplayName = rel.ReferencingEntityDisplayName,
+                                RecordId = sample.Id,
+                                RecordName = recName,
+                                LookupAttributeName = rel.ReferencingAttribute,
+                                RelationshipSchemaName = rel.SchemaName,
+                                CascadeBehavior = (rule ?? CascadeType.Cascade).ToString(),
+                                ActionImpact = $"Will be affected ({operation})"
+                            };
+                            childNode.SampleRecords.Add(item);
+                            result.AffectedRecords.Add(item);
+                        }
+                    }
+
                     rootNode.Children.Add(childNode);
 
                     // Deeper recursion if maxDepth > 1 and there are child records
                     if (maxDepth > 1 && (!recordId.HasValue || childCount > 0))
                     {
-                        int subRadius = TraverseDescendants(childNode, operation, 2, maxDepth, sampleRecords, visited);
+                        int subRadius = TraverseDescendants(childNode, operation, 2, maxDepth, sampleRecords, visited, result);
                         deepDescendants += subRadius;
                         totalBlastRadius += subRadius;
                         childNode.TotalSubtreeRecordCount += subRadius;
@@ -482,7 +549,8 @@ namespace CascadeImpactAnalyzer.Services
             int currentDepth,
             int maxDepth,
             List<Entity> parentSampleRecords,
-            HashSet<string> visited)
+            HashSet<string> visited,
+            CascadeSimulationResult result)
         {
             if (currentDepth > maxDepth) return 0;
             if (visited.Contains(parentNode.EntityLogicalName)) return 0;
@@ -505,9 +573,9 @@ namespace CascadeImpactAnalyzer.Services
                     {
                         int cnt = QueryRecordCount(rel.ReferencingEntity, rel.ReferencingAttribute, parentRec.Id);
                         childCount += cnt;
-                        if (cnt > 0 && nextSampleRecords.Count < 5)
+                        if (cnt > 0 && nextSampleRecords.Count < 50)
                         {
-                            nextSampleRecords.AddRange(RetrieveChildRecordsSample(rel.ReferencingEntity, rel.ReferencingAttribute, parentRec.Id, 5));
+                            nextSampleRecords.AddRange(RetrieveChildRecordsSample(rel.ReferencingEntity, rel.ReferencingAttribute, parentRec.Id, 50));
                         }
                     }
 
@@ -533,11 +601,37 @@ namespace CascadeImpactAnalyzer.Services
                     TotalSubtreeRecordCount = childCount
                 };
 
+                // Populate affected records for descendants
+                if (nextSampleRecords.Count > 0)
+                {
+                    var meta = GetEntityMetadata(rel.ReferencingEntity);
+                    string nameAttr = meta?.PrimaryNameAttribute ?? "name";
+
+                    foreach (var sample in nextSampleRecords)
+                    {
+                        string recName = GetRecordDisplayName(sample, nameAttr);
+                        var item = new AffectedRecordItem
+                        {
+                            Level = currentDepth,
+                            EntityLogicalName = rel.ReferencingEntity,
+                            EntityDisplayName = rel.ReferencingEntityDisplayName,
+                            RecordId = sample.Id,
+                            RecordName = recName,
+                            LookupAttributeName = rel.ReferencingAttribute,
+                            RelationshipSchemaName = rel.SchemaName,
+                            CascadeBehavior = (rel.GetRuleForOperation(operation) ?? CascadeType.NoCascade).ToString(),
+                            ActionImpact = $"Will be affected ({operation})"
+                        };
+                        subNode.SampleRecords.Add(item);
+                        result.AffectedRecords.Add(item);
+                    }
+                }
+
                 parentNode.Children.Add(subNode);
 
                 if (currentDepth < maxDepth)
                 {
-                    int deeperCount = TraverseDescendants(subNode, operation, currentDepth + 1, maxDepth, nextSampleRecords, visited);
+                    int deeperCount = TraverseDescendants(subNode, operation, currentDepth + 1, maxDepth, nextSampleRecords, visited, result);
                     subtotal += deeperCount;
                     subNode.TotalSubtreeRecordCount += deeperCount;
                 }

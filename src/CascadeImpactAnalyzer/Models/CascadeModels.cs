@@ -121,6 +121,20 @@ namespace CascadeImpactAnalyzer.Models
         public int TotalSubtreeRecordCount { get; set; }
         public bool IsRestrictBlocker { get; set; }
         public List<CascadeTreeNode> Children { get; set; } = new List<CascadeTreeNode>();
+        public List<AffectedRecordItem> SampleRecords { get; set; } = new List<AffectedRecordItem>();
+    }
+
+    public class AffectedRecordItem
+    {
+        public int Level { get; set; }
+        public string EntityLogicalName { get; set; } = string.Empty;
+        public string EntityDisplayName { get; set; } = string.Empty;
+        public Guid RecordId { get; set; }
+        public string RecordName { get; set; } = string.Empty;
+        public string LookupAttributeName { get; set; } = string.Empty;
+        public string RelationshipSchemaName { get; set; } = string.Empty;
+        public string CascadeBehavior { get; set; } = string.Empty;
+        public string ActionImpact { get; set; } = string.Empty;
     }
 
     public class BlockingRecordItem
@@ -172,6 +186,7 @@ namespace CascadeImpactAnalyzer.Models
         public CascadeRiskLevel TimeoutRisk { get; set; }
         public int EstimatedExecutionTimeSeconds { get; set; }
         public List<BlockingRecordItem> RestrictBlockers { get; set; } = new List<BlockingRecordItem>();
+        public List<AffectedRecordItem> AffectedRecords { get; set; } = new List<AffectedRecordItem>();
         public PoaImpactInfo PoaImpact { get; set; } = new PoaImpactInfo();
         public CascadeTreeNode? RootNode { get; set; }
         public List<RelationshipBreakdownRow> BreakdownRows { get; set; } = new List<RelationshipBreakdownRow>();

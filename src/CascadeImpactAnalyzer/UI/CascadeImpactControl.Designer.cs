@@ -70,6 +70,20 @@ namespace CascadeImpactAnalyzer.UI
         private Label lblGridCounter;
         private DataGridView dgvBreakdown;
 
+        private TabPage tpAffectedRecords;
+        private Panel pnlAffectedToolbar;
+        private Label lblAffectedFilter;
+        private ComboBox cbAffectedTableFilter;
+        private Label lblAffectedSearch;
+        private TextBox txtAffectedSearch;
+        private Button btnCopySelectedRecordId;
+        private Button btnCopyAllAffectedIds;
+        private Button btnOpenRecordInBrowser;
+        private Label lblAffectedCounter;
+        private DataGridView dgvAffectedRecords;
+        private Panel pnlNoAffectedRecords;
+        private Label lblNoAffectedRecordsMessage;
+
         private TabPage tpBlockers;
         private Panel pnlBlockersToolbar;
         private Label lblBlockersSummary;
@@ -170,6 +184,21 @@ namespace CascadeImpactAnalyzer.UI
             this.txtGridSearch = new TextBox();
             this.lblGridCounter = new Label();
             this.dgvBreakdown = new DataGridView();
+
+            // Tab 2: Affected Records
+            this.tpAffectedRecords = new TabPage();
+            this.pnlAffectedToolbar = new Panel();
+            this.lblAffectedFilter = new Label();
+            this.cbAffectedTableFilter = new ComboBox();
+            this.lblAffectedSearch = new Label();
+            this.txtAffectedSearch = new TextBox();
+            this.btnCopySelectedRecordId = new Button();
+            this.btnCopyAllAffectedIds = new Button();
+            this.btnOpenRecordInBrowser = new Button();
+            this.lblAffectedCounter = new Label();
+            this.dgvAffectedRecords = new DataGridView();
+            this.pnlNoAffectedRecords = new Panel();
+            this.lblNoAffectedRecordsMessage = new Label();
 
             // Tab 2: Blockers
             this.tpBlockers = new TabPage();
@@ -566,7 +595,84 @@ namespace CascadeImpactAnalyzer.UI
             this.tpBreakdown.Controls.Add(this.dgvBreakdown);
             this.tpBreakdown.Controls.Add(this.pnlBreakdownFilter);
 
-            // Tab 2: Restrict Blockers
+            // -------------------------------------------------------------
+            // Tab 2: Affected Records
+            // -------------------------------------------------------------
+            this.tpAffectedRecords.Text = "🎯 Affected Records (0)";
+            this.pnlAffectedToolbar.Dock = DockStyle.Top;
+            this.pnlAffectedToolbar.Height = 40;
+            this.pnlAffectedToolbar.BackColor = Color.FromArgb(248, 250, 252);
+            this.pnlAffectedToolbar.Padding = new Padding(10, 6, 10, 6);
+
+            this.lblAffectedFilter.Text = "Table:";
+            this.lblAffectedFilter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblAffectedFilter.Location = new Point(10, 10);
+            this.lblAffectedFilter.AutoSize = true;
+
+            this.cbAffectedTableFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cbAffectedTableFilter.Location = new Point(55, 6);
+            this.cbAffectedTableFilter.Size = new Size(180, 26);
+            this.cbAffectedTableFilter.SelectedIndexChanged += new EventHandler(this.cbAffectedTableFilter_SelectedIndexChanged);
+
+            this.lblAffectedSearch.Text = "Search:";
+            this.lblAffectedSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblAffectedSearch.Location = new Point(245, 10);
+            this.lblAffectedSearch.AutoSize = true;
+
+            this.txtAffectedSearch.Location = new Point(300, 6);
+            this.txtAffectedSearch.Size = new Size(150, 26);
+            this.txtAffectedSearch.TextChanged += new EventHandler(this.txtAffectedSearch_TextChanged);
+
+            this.btnCopySelectedRecordId.Text = "📋 Copy Selected ID";
+            this.btnCopySelectedRecordId.Location = new Point(460, 5);
+            this.btnCopySelectedRecordId.Size = new Size(140, 28);
+            this.btnCopySelectedRecordId.Click += new EventHandler(this.btnCopySelectedRecordId_Click);
+
+            this.btnCopyAllAffectedIds.Text = "📋 Copy All IDs";
+            this.btnCopyAllAffectedIds.Location = new Point(605, 5);
+            this.btnCopyAllAffectedIds.Size = new Size(115, 28);
+            this.btnCopyAllAffectedIds.Click += new EventHandler(this.btnCopyAllAffectedIds_Click);
+
+            this.btnOpenRecordInBrowser.Text = "🌐 Open in Dynamics 365";
+            this.btnOpenRecordInBrowser.Location = new Point(725, 5);
+            this.btnOpenRecordInBrowser.Size = new Size(165, 28);
+            this.btnOpenRecordInBrowser.Click += new EventHandler(this.btnOpenRecordInBrowser_Click);
+
+            this.lblAffectedCounter.Text = "Showing 0 records";
+            this.lblAffectedCounter.ForeColor = Color.FromArgb(71, 85, 105);
+            this.lblAffectedCounter.Location = new Point(900, 10);
+            this.lblAffectedCounter.AutoSize = true;
+
+            this.pnlAffectedToolbar.Controls.AddRange(new Control[] {
+                this.lblAffectedFilter, this.cbAffectedTableFilter,
+                this.lblAffectedSearch, this.txtAffectedSearch,
+                this.btnCopySelectedRecordId, this.btnCopyAllAffectedIds,
+                this.btnOpenRecordInBrowser, this.lblAffectedCounter
+            });
+
+            this.dgvAffectedRecords.Dock = DockStyle.Fill;
+            this.dgvAffectedRecords.AllowUserToAddRows = false;
+            this.dgvAffectedRecords.AllowUserToDeleteRows = false;
+            this.dgvAffectedRecords.ReadOnly = true;
+            this.dgvAffectedRecords.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            this.dgvAffectedRecords.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvAffectedRecords.RowHeadersVisible = false;
+            this.dgvAffectedRecords.CellDoubleClick += new DataGridViewCellEventHandler(this.dgvAffectedRecords_CellDoubleClick);
+
+            this.pnlNoAffectedRecords.Dock = DockStyle.Fill;
+            this.pnlNoAffectedRecords.BackColor = Color.FromArgb(240, 253, 244);
+            this.lblNoAffectedRecordsMessage.Text = "✅ No child records are affected by this action.\r\n\r\nRun a simulation with a record that has child relationships.";
+            this.lblNoAffectedRecordsMessage.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            this.lblNoAffectedRecordsMessage.ForeColor = Color.FromArgb(22, 101, 52);
+            this.lblNoAffectedRecordsMessage.Location = new Point(40, 50);
+            this.lblNoAffectedRecordsMessage.AutoSize = true;
+            this.pnlNoAffectedRecords.Controls.Add(this.lblNoAffectedRecordsMessage);
+
+            this.tpAffectedRecords.Controls.Add(this.dgvAffectedRecords);
+            this.tpAffectedRecords.Controls.Add(this.pnlNoAffectedRecords);
+            this.tpAffectedRecords.Controls.Add(this.pnlAffectedToolbar);
+
+            // Tab 3: Restrict Blockers
             this.tpBlockers.Text = "🛑 Restrict Delete Blockers (0)";
 
             this.pnlBlockersToolbar.Dock = DockStyle.Top;
@@ -639,7 +745,7 @@ namespace CascadeImpactAnalyzer.UI
             this.tpRecommendations.Controls.Add(this.txtRecommendations);
 
             this.tcResults.TabPages.AddRange(new TabPage[] {
-                this.tpBreakdown, this.tpBlockers, this.tpPoa, this.tpRecommendations
+                this.tpBreakdown, this.tpAffectedRecords, this.tpBlockers, this.tpPoa, this.tpRecommendations
             });
 
             this.splitContainerMain.Panel2.Controls.Add(this.tcResults);
