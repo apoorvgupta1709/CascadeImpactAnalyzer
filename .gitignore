@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.nupkg
+base64_*.txt
+generate_icons.ps1
+icon80.png
+icon32.png
