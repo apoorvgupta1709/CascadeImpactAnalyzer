@@ -56,16 +56,33 @@ namespace CascadeImpactAnalyzer.UI
         private TreeView tvCascadeHierarchy;
         private Panel pnlTreeHeader;
         private Label lblTreeHeader;
+        private CheckBox chkTreeImpactedOnly;
+        private Button btnTreeExpand;
+        private Button btnTreeCollapse;
 
         private TabControl tcResults;
         private TabPage tpBreakdown;
+        private Panel pnlBreakdownFilter;
+        private Label lblGridFilter;
+        private ComboBox cbGridFilter;
+        private Label lblGridSearch;
+        private TextBox txtGridSearch;
+        private Label lblGridCounter;
         private DataGridView dgvBreakdown;
+
         private TabPage tpBlockers;
+        private Panel pnlBlockersToolbar;
+        private Label lblBlockersSummary;
+        private Button btnCopyBlockerIds;
         private DataGridView dgvBlockers;
+        private Panel pnlNoBlockers;
+        private Label lblNoBlockersMessage;
+
         private TabPage tpPoa;
         private Panel pnlPoaContent;
         private Label lblPoaTitle;
         private Label lblPoaDetails;
+
         private TabPage tpRecommendations;
         private TextBox txtRecommendations;
 
@@ -137,17 +154,39 @@ namespace CascadeImpactAnalyzer.UI
             this.tvCascadeHierarchy = new TreeView();
             this.pnlTreeHeader = new Panel();
             this.lblTreeHeader = new Label();
+            this.chkTreeImpactedOnly = new CheckBox();
+            this.btnTreeExpand = new Button();
+            this.btnTreeCollapse = new Button();
 
             // Tabs
             this.tcResults = new TabControl();
+
+            // Tab 1: Breakdown
             this.tpBreakdown = new TabPage();
+            this.pnlBreakdownFilter = new Panel();
+            this.lblGridFilter = new Label();
+            this.cbGridFilter = new ComboBox();
+            this.lblGridSearch = new Label();
+            this.txtGridSearch = new TextBox();
+            this.lblGridCounter = new Label();
             this.dgvBreakdown = new DataGridView();
+
+            // Tab 2: Blockers
             this.tpBlockers = new TabPage();
+            this.pnlBlockersToolbar = new Panel();
+            this.lblBlockersSummary = new Label();
+            this.btnCopyBlockerIds = new Button();
             this.dgvBlockers = new DataGridView();
+            this.pnlNoBlockers = new Panel();
+            this.lblNoBlockersMessage = new Label();
+
+            // Tab 3: POA
             this.tpPoa = new TabPage();
             this.pnlPoaContent = new Panel();
             this.lblPoaTitle = new Label();
             this.lblPoaDetails = new Label();
+
+            // Tab 4: Recommendations
             this.tpRecommendations = new TabPage();
             this.txtRecommendations = new TextBox();
 
@@ -162,8 +201,9 @@ namespace CascadeImpactAnalyzer.UI
             // toolStripMain
             // -------------------------------------------------------------
             this.toolStripMain.AutoSize = false;
-            this.toolStripMain.Height = 36;
+            this.toolStripMain.Height = 38;
             this.toolStripMain.GripStyle = ToolStripGripStyle.Hidden;
+            this.toolStripMain.BackColor = Color.FromArgb(248, 250, 252);
             this.toolStripMain.Items.AddRange(new ToolStripItem[] {
                 this.tsbCalculate,
                 this.toolStripSeparator1,
@@ -202,14 +242,15 @@ namespace CascadeImpactAnalyzer.UI
             this.tsbClose.Click += new EventHandler(this.tsbClose_Click);
 
             // -------------------------------------------------------------
-            // pnlSelectionHeader (Zero Blank Fields Standard)
+            // pnlSelectionHeader (Organized Grouped Controls)
             // -------------------------------------------------------------
             this.pnlSelectionHeader.Dock = DockStyle.Top;
             this.pnlSelectionHeader.Height = 84;
             this.pnlSelectionHeader.Padding = new Padding(12, 8, 12, 8);
-            this.pnlSelectionHeader.BackColor = Color.FromArgb(248, 250, 252);
+            this.pnlSelectionHeader.BackColor = Color.FromArgb(241, 245, 249);
+            this.pnlSelectionHeader.BorderStyle = BorderStyle.FixedSingle;
 
-            // Row 1: Table, Mode, Action
+            // Row 1: Target Table, Mode, Action
             this.lblTable.Text = "Target Table:";
             this.lblTable.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblTable.Location = new Point(12, 12);
@@ -218,19 +259,19 @@ namespace CascadeImpactAnalyzer.UI
             this.cbTables.DropDownStyle = ComboBoxStyle.DropDown;
             this.cbTables.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             this.cbTables.AutoCompleteSource = AutoCompleteSource.ListItems;
-            this.cbTables.Location = new Point(105, 8);
+            this.cbTables.Location = new Point(102, 8);
             this.cbTables.Size = new Size(260, 26);
             this.cbTables.SelectedIndexChanged += new EventHandler(this.cbTables_SelectedIndexChanged);
 
             this.btnRefreshTables.Text = "↻";
             this.btnRefreshTables.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            this.btnRefreshTables.Location = new Point(370, 7);
+            this.btnRefreshTables.Location = new Point(366, 7);
             this.btnRefreshTables.Size = new Size(30, 28);
             this.btnRefreshTables.Click += new EventHandler(this.btnRefreshTables_Click);
 
             this.lblMode.Text = "Simulation Scope:";
             this.lblMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            this.lblMode.Location = new Point(415, 12);
+            this.lblMode.Location = new Point(410, 12);
             this.lblMode.AutoSize = true;
 
             this.cbMode.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -239,13 +280,13 @@ namespace CascadeImpactAnalyzer.UI
                 "Table Schema Mode (Deep Relationship Hierarchy)"
             });
             this.cbMode.SelectedIndex = 0;
-            this.cbMode.Location = new Point(545, 8);
-            this.cbMode.Size = new Size(310, 26);
+            this.cbMode.Location = new Point(540, 8);
+            this.cbMode.Size = new Size(320, 26);
             this.cbMode.SelectedIndexChanged += new EventHandler(this.cbMode_SelectedIndexChanged);
 
             this.lblAction.Text = "Action Type:";
             this.lblAction.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            this.lblAction.Location = new Point(870, 12);
+            this.lblAction.Location = new Point(880, 12);
             this.lblAction.AutoSize = true;
 
             this.cbAction.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -254,14 +295,14 @@ namespace CascadeImpactAnalyzer.UI
                 "Assign (Simulate Owner Cascading)",
                 "Share (Simulate POA Table Explosion)",
                 "Unshare (Simulate Access Revocation)",
-                "Reparent (Simulate Account Hierarchy Cascade)",
+                "Reparent (Simulate Hierarchy Cascade)",
                 "Merge (Simulate Subordinate Cascade)"
             });
             this.cbAction.SelectedIndex = 0;
-            this.cbAction.Location = new Point(960, 8);
+            this.cbAction.Location = new Point(965, 8);
             this.cbAction.Size = new Size(270, 26);
 
-            // Row 2: Record Selector, Max Depth
+            // Row 2: Select Record, Max Depth
             this.lblRecord.Text = "Select Record:";
             this.lblRecord.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblRecord.Location = new Point(12, 48);
@@ -270,8 +311,8 @@ namespace CascadeImpactAnalyzer.UI
             this.cbRecords.DropDownStyle = ComboBoxStyle.DropDown;
             this.cbRecords.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
             this.cbRecords.AutoCompleteSource = AutoCompleteSource.ListItems;
-            this.cbRecords.Location = new Point(105, 45);
-            this.cbRecords.Size = new Size(410, 26);
+            this.cbRecords.Location = new Point(102, 45);
+            this.cbRecords.Size = new Size(395, 26);
 
             this.lblDepth.Text = "Max Cascade Depth:";
             this.lblDepth.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -288,7 +329,7 @@ namespace CascadeImpactAnalyzer.UI
             });
             this.cbDepth.SelectedIndex = 2;
             this.cbDepth.Location = new Point(685, 45);
-            this.cbDepth.Size = new Size(250, 26);
+            this.cbDepth.Size = new Size(260, 26);
 
             this.pnlSelectionHeader.Controls.AddRange(new Control[] {
                 this.lblTable, this.cbTables, this.btnRefreshTables,
@@ -299,16 +340,16 @@ namespace CascadeImpactAnalyzer.UI
             });
 
             // -------------------------------------------------------------
-            // pnlKpiContainer (KPI Cards)
+            // pnlKpiContainer (Modern KPI Cards)
             // -------------------------------------------------------------
             this.pnlKpiContainer.Dock = DockStyle.Top;
-            this.pnlKpiContainer.Height = 70;
+            this.pnlKpiContainer.Height = 72;
             this.pnlKpiContainer.Padding = new Padding(12, 6, 12, 6);
             this.pnlKpiContainer.BackColor = Color.White;
 
             int kpiWidth = 195;
-            int kpiHeight = 56;
-            int gap = 12;
+            int kpiHeight = 58;
+            int gap = 10;
 
             // KPI 1: Total Radius
             this.pnlKpiTotalRadius.Location = new Point(12, 6);
@@ -418,21 +459,45 @@ namespace CascadeImpactAnalyzer.UI
             });
 
             // -------------------------------------------------------------
-            // splitContainerMain
+            // splitContainerMain (360px left, rest right)
             // -------------------------------------------------------------
             this.splitContainerMain.Dock = DockStyle.Fill;
-            this.splitContainerMain.SplitterDistance = 380;
-            this.splitContainerMain.FixedPanel = FixedPanel.None;
+            this.splitContainerMain.SplitterDistance = 370;
 
-            // Tree View on Left
+            // Tree View Header with "Impacted Only" Filter
             this.pnlTreeHeader.Dock = DockStyle.Top;
-            this.pnlTreeHeader.Height = 32;
+            this.pnlTreeHeader.Height = 36;
             this.pnlTreeHeader.BackColor = Color.FromArgb(241, 245, 249);
             this.pnlTreeHeader.Padding = new Padding(8, 6, 8, 6);
-            this.lblTreeHeader.Text = "🌳 Interactive Cascade Hierarchy Tree";
+
+            this.lblTreeHeader.Text = "🌳 Cascade Tree";
             this.lblTreeHeader.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblTreeHeader.Location = new Point(8, 9);
             this.lblTreeHeader.AutoSize = true;
-            this.pnlTreeHeader.Controls.Add(this.lblTreeHeader);
+
+            this.chkTreeImpactedOnly.Text = "Impacted Only (>0)";
+            this.chkTreeImpactedOnly.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            this.chkTreeImpactedOnly.ForeColor = Color.FromArgb(37, 99, 235);
+            this.chkTreeImpactedOnly.Checked = true;
+            this.chkTreeImpactedOnly.Location = new Point(135, 8);
+            this.chkTreeImpactedOnly.AutoSize = true;
+            this.chkTreeImpactedOnly.CheckedChanged += new EventHandler(this.chkTreeImpactedOnly_CheckedChanged);
+
+            this.btnTreeExpand.Text = "+";
+            this.btnTreeExpand.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            this.btnTreeExpand.Location = new Point(285, 5);
+            this.btnTreeExpand.Size = new Size(30, 26);
+            this.btnTreeExpand.Click += new EventHandler(this.btnTreeExpand_Click);
+
+            this.btnTreeCollapse.Text = "-";
+            this.btnTreeCollapse.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            this.btnTreeCollapse.Location = new Point(320, 5);
+            this.btnTreeCollapse.Size = new Size(30, 26);
+            this.btnTreeCollapse.Click += new EventHandler(this.btnTreeCollapse_Click);
+
+            this.pnlTreeHeader.Controls.AddRange(new Control[] {
+                this.lblTreeHeader, this.chkTreeImpactedOnly, this.btnTreeExpand, this.btnTreeCollapse
+            });
 
             this.tvCascadeHierarchy.Dock = DockStyle.Fill;
             this.tvCascadeHierarchy.Font = new Font("Segoe UI", 9F);
@@ -442,46 +507,123 @@ namespace CascadeImpactAnalyzer.UI
             this.splitContainerMain.Panel1.Controls.Add(this.tvCascadeHierarchy);
             this.splitContainerMain.Panel1.Controls.Add(this.pnlTreeHeader);
 
-            // TabControl on Right
+            // -------------------------------------------------------------
+            // TabControl & TabPages
+            // -------------------------------------------------------------
             this.tcResults.Dock = DockStyle.Fill;
             this.tcResults.Font = new Font("Segoe UI", 9F);
 
             // Tab 1: Breakdown
             this.tpBreakdown.Text = "📊 Relationship Breakdown & Heatmap";
+            this.pnlBreakdownFilter.Dock = DockStyle.Top;
+            this.pnlBreakdownFilter.Height = 40;
+            this.pnlBreakdownFilter.BackColor = Color.FromArgb(248, 250, 252);
+            this.pnlBreakdownFilter.Padding = new Padding(10, 6, 10, 6);
+
+            this.lblGridFilter.Text = "Filter:";
+            this.lblGridFilter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblGridFilter.Location = new Point(10, 10);
+            this.lblGridFilter.AutoSize = true;
+
+            this.cbGridFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            this.cbGridFilter.Items.AddRange(new object[] {
+                "Show Impacted Relationships Only (>0 Records or Blockers)",
+                "Show All Relationships (Entire Schema)",
+                "Show Restrict Rules Only",
+                "Show Cascade All / Active Rules Only"
+            });
+            this.cbGridFilter.SelectedIndex = 0;
+            this.cbGridFilter.Location = new Point(55, 6);
+            this.cbGridFilter.Size = new Size(360, 26);
+            this.cbGridFilter.SelectedIndexChanged += new EventHandler(this.cbGridFilter_SelectedIndexChanged);
+
+            this.lblGridSearch.Text = "Search:";
+            this.lblGridSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblGridSearch.Location = new Point(435, 10);
+            this.lblGridSearch.AutoSize = true;
+
+            this.txtGridSearch.Location = new Point(490, 6);
+            this.txtGridSearch.Size = new Size(180, 26);
+            this.txtGridSearch.TextChanged += new EventHandler(this.txtGridSearch_TextChanged);
+
+            this.lblGridCounter.Text = "Showing 0 relationships";
+            this.lblGridCounter.ForeColor = Color.FromArgb(71, 85, 105);
+            this.lblGridCounter.Location = new Point(685, 10);
+            this.lblGridCounter.AutoSize = true;
+
+            this.pnlBreakdownFilter.Controls.AddRange(new Control[] {
+                this.lblGridFilter, this.cbGridFilter, this.lblGridSearch, this.txtGridSearch, this.lblGridCounter
+            });
+
             this.dgvBreakdown.Dock = DockStyle.Fill;
             this.dgvBreakdown.AllowUserToAddRows = false;
             this.dgvBreakdown.AllowUserToDeleteRows = false;
             this.dgvBreakdown.ReadOnly = true;
             this.dgvBreakdown.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvBreakdown.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvBreakdown.RowHeadersVisible = false;
+
             this.tpBreakdown.Controls.Add(this.dgvBreakdown);
+            this.tpBreakdown.Controls.Add(this.pnlBreakdownFilter);
 
             // Tab 2: Restrict Blockers
             this.tpBlockers.Text = "🛑 Restrict Delete Blockers (0)";
+
+            this.pnlBlockersToolbar.Dock = DockStyle.Top;
+            this.pnlBlockersToolbar.Height = 38;
+            this.pnlBlockersToolbar.BackColor = Color.FromArgb(254, 242, 242);
+            this.pnlBlockersToolbar.Padding = new Padding(10, 6, 10, 6);
+
+            this.lblBlockersSummary.Text = "Records preventing deletion of parent:";
+            this.lblBlockersSummary.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblBlockersSummary.ForeColor = Color.FromArgb(185, 28, 28);
+            this.lblBlockersSummary.Location = new Point(10, 9);
+            this.lblBlockersSummary.AutoSize = true;
+
+            this.btnCopyBlockerIds.Text = "📋 Copy Record IDs";
+            this.btnCopyBlockerIds.Location = new Point(320, 5);
+            this.btnCopyBlockerIds.Size = new Size(150, 28);
+            this.btnCopyBlockerIds.Click += new EventHandler(this.btnCopyBlockerIds_Click);
+
+            this.pnlBlockersToolbar.Controls.AddRange(new Control[] { this.lblBlockersSummary, this.btnCopyBlockerIds });
+
             this.dgvBlockers.Dock = DockStyle.Fill;
             this.dgvBlockers.AllowUserToAddRows = false;
             this.dgvBlockers.AllowUserToDeleteRows = false;
             this.dgvBlockers.ReadOnly = true;
             this.dgvBlockers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvBlockers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvBlockers.RowHeadersVisible = false;
             this.dgvBlockers.CellDoubleClick += new DataGridViewCellEventHandler(this.dgvBlockers_CellDoubleClick);
+
+            this.pnlNoBlockers.Dock = DockStyle.Fill;
+            this.pnlNoBlockers.BackColor = Color.FromArgb(240, 253, 244);
+            this.lblNoBlockersMessage.Text = "✅ No RestrictDelete Blockers Found!\r\n\r\nThis record is not constrained by RestrictDelete child relationships.";
+            this.lblNoBlockersMessage.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            this.lblNoBlockersMessage.ForeColor = Color.FromArgb(22, 101, 52);
+            this.lblNoBlockersMessage.Location = new Point(40, 50);
+            this.lblNoBlockersMessage.AutoSize = true;
+            this.pnlNoBlockers.Controls.Add(this.lblNoBlockersMessage);
+
             this.tpBlockers.Controls.Add(this.dgvBlockers);
+            this.tpBlockers.Controls.Add(this.pnlNoBlockers);
+            this.tpBlockers.Controls.Add(this.pnlBlockersToolbar);
 
             // Tab 3: POA Impact
             this.tpPoa.Text = "💣 POA Table Explosion Analysis";
             this.pnlPoaContent.Dock = DockStyle.Fill;
-            this.pnlPoaContent.Padding = new Padding(20);
+            this.pnlPoaContent.Padding = new Padding(24);
             this.pnlPoaContent.BackColor = Color.White;
 
             this.lblPoaTitle.Text = "PrincipalObjectAccess (POA) Table Expansion Impact";
-            this.lblPoaTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            this.lblPoaTitle.Location = new Point(20, 20);
+            this.lblPoaTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            this.lblPoaTitle.Location = new Point(24, 20);
             this.lblPoaTitle.AutoSize = true;
 
             this.lblPoaDetails.Text = "Select 'Share' or 'Unshare' action and run calculation to simulate POA table explosion.";
-            this.lblPoaDetails.Font = new Font("Segoe UI", 9.5F);
-            this.lblPoaDetails.Location = new Point(20, 60);
-            this.lblPoaDetails.Size = new Size(800, 300);
+            this.lblPoaDetails.Font = new Font("Segoe UI", 10F);
+            this.lblPoaDetails.Location = new Point(24, 60);
+            this.lblPoaDetails.Size = new Size(820, 350);
 
             this.pnlPoaContent.Controls.AddRange(new Control[] { this.lblPoaTitle, this.lblPoaDetails });
             this.tpPoa.Controls.Add(this.pnlPoaContent);
@@ -492,7 +634,7 @@ namespace CascadeImpactAnalyzer.UI
             this.txtRecommendations.Multiline = true;
             this.txtRecommendations.ReadOnly = true;
             this.txtRecommendations.ScrollBars = ScrollBars.Vertical;
-            this.txtRecommendations.Font = new Font("Segoe UI", 9.5F);
+            this.txtRecommendations.Font = new Font("Segoe UI", 10F);
             this.txtRecommendations.BackColor = Color.FromArgb(248, 250, 252);
             this.tpRecommendations.Controls.Add(this.txtRecommendations);
 

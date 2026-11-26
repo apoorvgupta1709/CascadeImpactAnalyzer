@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Linq;
+using System.Text;
 using System.Windows.Forms;
 using CascadeImpactAnalyzer.Models;
 using CascadeImpactAnalyzer.Services;
@@ -60,22 +61,93 @@ namespace CascadeImpactAnalyzer.UI
         {
             // Setup Breakdown Grid
             dgvBreakdown.Columns.Clear();
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lvl", DataPropertyName = "Level", FillWeight = 25 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Child Table", DataPropertyName = "ChildDisplayName", FillWeight = 85 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Logical Name", DataPropertyName = "ChildEntity", FillWeight = 60 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Relationship Schema", DataPropertyName = "RelationshipSchema", FillWeight = 90 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lookup Column", DataPropertyName = "LookupAttribute", FillWeight = 60 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Cascade Rule", DataPropertyName = "CascadeBehavior", FillWeight = 60 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Affected Records", DataPropertyName = "AffectedCount", FillWeight = 50 });
-            dgvBreakdown.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Risk", DataPropertyName = "RiskBadge", FillWeight = 45 });
+            dgvBreakdown.AutoGenerateColumns = false;
+
+            var colLvl = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Lvl",
+                DataPropertyName = "Level",
+                FillWeight = 25,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            };
+
+            var colTable = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Child Table",
+                DataPropertyName = "ChildDisplayName",
+                FillWeight = 95
+            };
+
+            var colSchema = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Relationship Schema",
+                DataPropertyName = "RelationshipSchema",
+                FillWeight = 110
+            };
+
+            var colLookup = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Lookup Column",
+                DataPropertyName = "LookupAttribute",
+                FillWeight = 75
+            };
+
+            var colRule = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Cascade Rule",
+                DataPropertyName = "CascadeBehavior",
+                FillWeight = 70
+            };
+
+            var colCount = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Affected Records",
+                DataPropertyName = "AffectedCount",
+                FillWeight = 65,
+                DefaultCellStyle = new DataGridViewCellStyle
+                {
+                    Alignment = DataGridViewContentAlignment.MiddleRight,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                }
+            };
+
+            var colRisk = new DataGridViewTextBoxColumn
+            {
+                HeaderText = "Impact Assessment",
+                DataPropertyName = "RiskBadge",
+                FillWeight = 65,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            };
+
+            dgvBreakdown.Columns.AddRange(new DataGridViewColumn[] {
+                colLvl, colTable, colSchema, colLookup, colRule, colCount, colRisk
+            });
+
+            dgvBreakdown.EnableHeadersVisualStyles = false;
+            dgvBreakdown.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(241, 245, 249);
+            dgvBreakdown.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(51, 65, 85);
+            dgvBreakdown.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvBreakdown.ColumnHeadersHeight = 32;
+            dgvBreakdown.RowTemplate.Height = 28;
+            dgvBreakdown.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            dgvBreakdown.GridColor = Color.FromArgb(226, 232, 240);
 
             // Setup Blockers Grid
             dgvBlockers.Columns.Clear();
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Child Table", DataPropertyName = "ChildEntityDisplayName", FillWeight = 75 });
+            dgvBlockers.AutoGenerateColumns = false;
+
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Child Table", DataPropertyName = "ChildEntityDisplayName", FillWeight = 80 });
             dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Blocking Record Name", DataPropertyName = "ChildRecordName", FillWeight = 110 });
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record ID", DataPropertyName = "ChildRecordId", FillWeight = 90 });
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lookup Column", DataPropertyName = "LookupAttributeName", FillWeight = 65 });
-            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Relationship", DataPropertyName = "RelationshipSchemaName", FillWeight = 85 });
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Record ID (GUID)", DataPropertyName = "ChildRecordId", FillWeight = 90 });
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Lookup Column", DataPropertyName = "LookupAttributeName", FillWeight = 70 });
+            dgvBlockers.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Relationship", DataPropertyName = "RelationshipSchemaName", FillWeight = 90 });
+
+            dgvBlockers.EnableHeadersVisualStyles = false;
+            dgvBlockers.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226);
+            dgvBlockers.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(153, 27, 27);
+            dgvBlockers.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            dgvBlockers.ColumnHeadersHeight = 32;
+            dgvBlockers.RowTemplate.Height = 28;
         }
 
         private void LoadTables()
@@ -111,7 +183,7 @@ namespace CascadeImpactAnalyzer.UI
 
                     if (args.Error != null)
                     {
-                        MessageBox.Show($"Failed to load tables: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show($"Failed to load tables: {args.Error.Message}", "Error Loading Metadata", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         tslStatus.Text = "Error loading tables.";
                         return;
                     }
@@ -122,7 +194,6 @@ namespace CascadeImpactAnalyzer.UI
 
                     if (cbTables.Items.Count > 0)
                     {
-                        // Default to Account if present, otherwise first item
                         var accountItem = _tables.FirstOrDefault(t => t.LogicalName.Equals("account", StringComparison.OrdinalIgnoreCase));
                         if (accountItem != null)
                         {
@@ -134,7 +205,7 @@ namespace CascadeImpactAnalyzer.UI
                         }
                     }
 
-                    tslStatus.Text = $"Loaded {_tables.Count} tables successfully.";
+                    tslStatus.Text = $"Loaded {_tables.Count} Dataverse tables successfully.";
                 }
             });
         }
@@ -150,7 +221,6 @@ namespace CascadeImpactAnalyzer.UI
                 _analysisService = new CascadeAnalysisService(Service);
             }
 
-            // Load sample records for the selected table to populate cbRecords (Zero blank fields rule)
             WorkAsync(new WorkAsyncInfo
             {
                 Message = $"Loading recent records for {selectedTable.DisplayName}...",
@@ -347,30 +417,30 @@ namespace CascadeImpactAnalyzer.UI
                 lblKpiPoaImpactValue.ForeColor = Color.FromArgb(100, 116, 139);
             }
 
-            // 2. Populate Interactive TreeView
-            tvCascadeHierarchy.Nodes.Clear();
-            if (result.RootNode != null)
+            // 2. Render Tree with "Impacted Only" Filter
+            RenderTree();
+
+            // 3. Render Breakdown Grid with Filter
+            ApplyGridFilter();
+
+            // 4. Render Restrict Blockers Tab
+            tpBlockers.Text = $"🛑 Restrict Delete Blockers ({result.RestrictBlockers.Count})";
+            if (result.RestrictBlockers.Count > 0)
             {
-                var rootTreeNode = CreateTreeNode(result.RootNode);
-                tvCascadeHierarchy.Nodes.Add(rootTreeNode);
-                rootTreeNode.Expand();
-                foreach (TreeNode child in rootTreeNode.Nodes)
-                {
-                    child.Expand();
-                }
+                pnlNoBlockers.Visible = false;
+                dgvBlockers.Visible = true;
+                pnlBlockersToolbar.Visible = true;
+                dgvBlockers.DataSource = null;
+                dgvBlockers.DataSource = result.RestrictBlockers;
+            }
+            else
+            {
+                pnlNoBlockers.Visible = true;
+                dgvBlockers.Visible = false;
+                pnlBlockersToolbar.Visible = false;
             }
 
-            // 3. Populate Breakdown Grid
-            dgvBreakdown.DataSource = null;
-            dgvBreakdown.DataSource = result.BreakdownRows;
-            ColorizeBreakdownGrid();
-
-            // 4. Populate Restrict Blockers Tab
-            tpBlockers.Text = $"🛑 Restrict Delete Blockers ({result.RestrictBlockers.Count})";
-            dgvBlockers.DataSource = null;
-            dgvBlockers.DataSource = result.RestrictBlockers;
-
-            // 5. Populate POA Tab
+            // 5. Render POA Tab
             if (result.Operation == CascadeOperation.Share || result.Operation == CascadeOperation.Unshare)
             {
                 lblPoaDetails.Text = $@"Action: {result.Operation}
@@ -406,27 +476,65 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
 
             tslStatus.Text = $"Blast radius calculated: {result.TotalBlastRadiusRecords:N0} total affected records. Risk: {result.TimeoutRisk}.";
 
-            // If blockers found, switch to Blockers tab
             if (result.RestrictBlockers.Count > 0)
             {
                 tcResults.SelectedTab = tpBlockers;
             }
         }
 
-        private TreeNode CreateTreeNode(CascadeTreeNode node)
+        private void RenderTree()
         {
+            if (_lastResult?.RootNode == null) return;
+
+            tvCascadeHierarchy.BeginUpdate();
+            tvCascadeHierarchy.Nodes.Clear();
+
+            bool onlyImpacted = chkTreeImpactedOnly.Checked;
+            var rootTreeNode = CreateTreeNode(_lastResult.RootNode, onlyImpacted);
+
+            if (rootTreeNode != null)
+            {
+                tvCascadeHierarchy.Nodes.Add(rootTreeNode);
+                rootTreeNode.Expand();
+                foreach (TreeNode child in rootTreeNode.Nodes)
+                {
+                    child.Expand();
+                }
+            }
+            else if (onlyImpacted)
+            {
+                tvCascadeHierarchy.Nodes.Add(new TreeNode("✅ No child records are impacted by this action.")
+                {
+                    ForeColor = Color.FromArgb(22, 101, 52)
+                });
+            }
+
+            tvCascadeHierarchy.EndUpdate();
+        }
+
+        private TreeNode? CreateTreeNode(CascadeTreeNode node, bool onlyImpacted)
+        {
+            if (onlyImpacted && node.Level > 0 && node.TotalSubtreeRecordCount == 0 && !node.IsRestrictBlocker)
+            {
+                return null;
+            }
+
             string label;
             if (node.Level == 0)
             {
-                label = $"📍 ROOT: {node.EntityDisplayName} ({node.EntityLogicalName}) [{node.TotalSubtreeRecordCount:N0} affected]";
+                label = $"📍 ROOT: {node.EntityDisplayName} ({node.EntityLogicalName}) — [{node.TotalSubtreeRecordCount:N0} affected]";
             }
             else if (node.IsRestrictBlocker)
             {
-                label = $"🛑 BLOCKER: {node.EntityDisplayName} [{node.DirectRecordCount} blocking record(s)] ({node.RelationshipSchemaName})";
+                label = $"🛑 BLOCKER: {node.EntityDisplayName} [{node.DirectRecordCount} blocking record(s)] — ({node.RelationshipSchemaName})";
+            }
+            else if (node.DirectRecordCount > 0)
+            {
+                label = $"📁 {node.EntityDisplayName} ({node.DirectRecordCount:N0} records) — [{node.RelationshipSchemaName}]";
             }
             else
             {
-                label = $"↳ {node.EntityDisplayName} ({node.CascadeBehavior}): {node.DirectRecordCount:N0} direct ({node.TotalSubtreeRecordCount:N0} total) [{node.RelationshipSchemaName}]";
+                label = $"↳ {node.EntityDisplayName} (0 records) — [{node.RelationshipSchemaName}]";
             }
 
             var treeNode = new TreeNode(label)
@@ -437,47 +545,144 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
             if (node.IsRestrictBlocker)
             {
                 treeNode.ForeColor = Color.FromArgb(220, 38, 38);
+                treeNode.NodeFont = new Font(tvCascadeHierarchy.Font, FontStyle.Bold);
             }
-            else if (node.DirectRecordCount > 500)
+            else if (node.DirectRecordCount > 0)
             {
-                treeNode.ForeColor = Color.FromArgb(180, 83, 9);
+                treeNode.ForeColor = Color.FromArgb(37, 99, 235);
+                treeNode.NodeFont = new Font(tvCascadeHierarchy.Font, FontStyle.Bold);
+            }
+            else
+            {
+                treeNode.ForeColor = Color.FromArgb(100, 116, 139);
             }
 
             foreach (var child in node.Children)
             {
-                treeNode.Nodes.Add(CreateTreeNode(child));
+                var childTreeNode = CreateTreeNode(child, onlyImpacted);
+                if (childTreeNode != null)
+                {
+                    treeNode.Nodes.Add(childTreeNode);
+                }
             }
 
             return treeNode;
+        }
+
+        private void ApplyGridFilter()
+        {
+            if (_lastResult == null) return;
+
+            var filtered = _lastResult.BreakdownRows.AsEnumerable();
+
+            // Filter by Dropdown Mode
+            switch (cbGridFilter.SelectedIndex)
+            {
+                case 0: // Impacted Only (>0 or Restrict)
+                    filtered = filtered.Where(r => r.AffectedCount > 0 || r.RiskBadge.Contains("BLOCKS"));
+                    break;
+                case 2: // Restrict Rules Only
+                    filtered = filtered.Where(r => r.CascadeBehavior.Contains("Restrict"));
+                    break;
+                case 3: // Cascade Rules Only
+                    filtered = filtered.Where(r => r.CascadeBehavior.Contains("Cascade"));
+                    break;
+            }
+
+            // Filter by Search Box
+            string searchText = txtGridSearch.Text.Trim();
+            if (!string.IsNullOrEmpty(searchText))
+            {
+                filtered = filtered.Where(r =>
+                    r.ChildDisplayName.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    r.ChildEntity.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    r.RelationshipSchema.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            var list = filtered.ToList();
+            dgvBreakdown.DataSource = null;
+            dgvBreakdown.DataSource = list;
+
+            lblGridCounter.Text = $"Showing {list.Count} of {_lastResult.BreakdownRows.Count} relationships";
+            ColorizeBreakdownGrid();
         }
 
         private void ColorizeBreakdownGrid()
         {
             foreach (DataGridViewRow row in dgvBreakdown.Rows)
             {
-                var risk = row.Cells[7].Value?.ToString() ?? string.Empty;
+                var risk = row.Cells[6].Value?.ToString() ?? string.Empty;
+                var countVal = row.Cells[5].Value;
+                int count = countVal != null ? Convert.ToInt32(countVal) : 0;
+
                 if (risk.Contains("BLOCKS"))
                 {
                     row.DefaultCellStyle.BackColor = Color.FromArgb(254, 226, 226);
                     row.DefaultCellStyle.ForeColor = Color.FromArgb(185, 28, 28);
                 }
-                else if (risk.Contains("High"))
+                else if (count > 500)
                 {
                     row.DefaultCellStyle.BackColor = Color.FromArgb(254, 242, 242);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(185, 28, 28);
                 }
-                else if (risk.Contains("Moderate"))
+                else if (count > 0)
                 {
-                    row.DefaultCellStyle.BackColor = Color.FromArgb(254, 252, 232);
+                    row.DefaultCellStyle.BackColor = Color.FromArgb(239, 246, 255);
+                    row.DefaultCellStyle.ForeColor = Color.FromArgb(29, 78, 216);
                 }
             }
+        }
+
+        private void chkTreeImpactedOnly_CheckedChanged(object sender, EventArgs e)
+        {
+            RenderTree();
+        }
+
+        private void btnTreeExpand_Click(object sender, EventArgs e)
+        {
+            tvCascadeHierarchy.ExpandAll();
+        }
+
+        private void btnTreeCollapse_Click(object sender, EventArgs e)
+        {
+            tvCascadeHierarchy.CollapseAll();
+            if (tvCascadeHierarchy.Nodes.Count > 0)
+            {
+                tvCascadeHierarchy.Nodes[0].Expand();
+            }
+        }
+
+        private void cbGridFilter_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyGridFilter();
+        }
+
+        private void txtGridSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplyGridFilter();
         }
 
         private void tvCascadeHierarchy_AfterSelect(object sender, TreeViewEventArgs e)
         {
             if (e.Node?.Tag is CascadeTreeNode node)
             {
-                tslStatus.Text = $"Selected Node: {node.EntityDisplayName} ({node.EntityLogicalName}), Level: {node.Level}, Records: {node.DirectRecordCount:N0}";
+                tslStatus.Text = $"Selected Node: {node.EntityDisplayName} ({node.EntityLogicalName}) | Direct Records: {node.DirectRecordCount:N0} | Total Subtree: {node.TotalSubtreeRecordCount:N0}";
             }
+        }
+
+        private void btnCopyBlockerIds_Click(object sender, EventArgs e)
+        {
+            if (_lastResult == null || _lastResult.RestrictBlockers.Count == 0) return;
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Table\tRecord Name\tRecord ID\tLookup Column\tRelationship");
+            foreach (var b in _lastResult.RestrictBlockers)
+            {
+                sb.AppendLine($"{b.ChildEntityDisplayName}\t{b.ChildRecordName}\t{b.ChildRecordId}\t{b.LookupAttributeName}\t{b.RelationshipSchemaName}");
+            }
+
+            Clipboard.SetText(sb.ToString());
+            MessageBox.Show($"Copied {_lastResult.RestrictBlockers.Count} blocking record ID(s) to clipboard.", "Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void dgvBlockers_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
