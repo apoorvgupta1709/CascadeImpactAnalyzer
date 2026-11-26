@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using CascadeImpactAnalyzer.Models;
 using CascadeImpactAnalyzer.Services;
+using McTools.Xrm.Connection;
 using Microsoft.Xrm.Sdk;
 using XrmToolBox.Extensibility;
 using XrmToolBox.Extensibility.Interfaces;
@@ -29,21 +30,30 @@ namespace CascadeImpactAnalyzer.UI
             InitializeComponent();
         }
 
+        public override void UpdateConnection(IOrganizationService newService, ConnectionDetail detail, string actionName, object parameter)
+        {
+            base.UpdateConnection(newService, detail, actionName, parameter);
+            if (newService != null)
+            {
+                _analysisService = new CascadeAnalysisService(newService);
+                tslStatus.Text = $"Connected to {detail?.ConnectionName ?? "Dataverse"}. Loading tables...";
+                LoadTables();
+            }
+        }
+
         private void CascadeImpactControl_Load(object sender, EventArgs e)
         {
             SetupDataGrids();
-            EnsureServices();
-        }
-
-        private bool EnsureServices()
-        {
-            if (Service == null) return false;
-            if (_analysisService == null)
+            if (Service != null)
             {
                 _analysisService = new CascadeAnalysisService(Service);
+                tslStatus.Text = "Connected to Dataverse. Loading tables...";
                 LoadTables();
             }
-            return true;
+            else
+            {
+                tslStatus.Text = "Ready. Connect to a Dataverse environment to begin.";
+            }
         }
 
         private void SetupDataGrids()
@@ -70,7 +80,21 @@ namespace CascadeImpactAnalyzer.UI
 
         private void LoadTables()
         {
-            if (_analysisService == null) return;
+            if (Service == null)
+            {
+                ExecuteMethod(LoadTables);
+                return;
+            }
+
+            if (_analysisService == null)
+            {
+                _analysisService = new CascadeAnalysisService(Service);
+            }
+
+            tslStatus.Text = "Retrieving all Dataverse tables...";
+            tspbProgress.Visible = true;
+            tspbProgress.Style = ProgressBarStyle.Marquee;
+            btnRefreshTables.Enabled = false;
 
             WorkAsync(new WorkAsyncInfo
             {
@@ -81,9 +105,14 @@ namespace CascadeImpactAnalyzer.UI
                 },
                 PostWorkCallBack = (args) =>
                 {
+                    btnRefreshTables.Enabled = true;
+                    tspbProgress.Visible = false;
+                    tspbProgress.Style = ProgressBarStyle.Blocks;
+
                     if (args.Error != null)
                     {
                         MessageBox.Show($"Failed to load tables: {args.Error.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        tslStatus.Text = "Error loading tables.";
                         return;
                     }
 
@@ -113,7 +142,13 @@ namespace CascadeImpactAnalyzer.UI
         private void cbTables_SelectedIndexChanged(object sender, EventArgs e)
         {
             var selectedTable = cbTables.SelectedItem as EntityMetadataItem;
-            if (selectedTable == null || _analysisService == null) return;
+            if (selectedTable == null) return;
+
+            if (Service == null) return;
+            if (_analysisService == null)
+            {
+                _analysisService = new CascadeAnalysisService(Service);
+            }
 
             // Load sample records for the selected table to populate cbRecords (Zero blank fields rule)
             WorkAsync(new WorkAsyncInfo
@@ -162,10 +197,20 @@ namespace CascadeImpactAnalyzer.UI
 
         private void tsbCalculate_Click(object sender, EventArgs e)
         {
-            if (Service == null || _analysisService == null)
+            if (Service == null)
             {
-                MessageBox.Show("Please connect to a Microsoft Dataverse environment first.", "Connection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ExecuteMethod(ExecuteCalculation);
                 return;
+            }
+            ExecuteCalculation();
+        }
+
+        private void ExecuteCalculation()
+        {
+            if (Service == null) return;
+            if (_analysisService == null)
+            {
+                _analysisService = new CascadeAnalysisService(Service);
             }
 
             var selectedTable = cbTables.SelectedItem as EntityMetadataItem;
@@ -206,6 +251,7 @@ namespace CascadeImpactAnalyzer.UI
             tsbCalculate.Enabled = false;
             tspbProgress.Visible = true;
             tspbProgress.Value = 0;
+            tspbProgress.Style = ProgressBarStyle.Blocks;
 
             WorkAsync(new WorkAsyncInfo
             {

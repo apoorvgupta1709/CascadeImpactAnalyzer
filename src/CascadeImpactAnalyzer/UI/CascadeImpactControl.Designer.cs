@@ -526,6 +526,7 @@ namespace CascadeImpactAnalyzer.UI
 
             this.Font = new Font("Segoe UI", 9F);
             this.Size = new Size(1250, 750);
+            this.Load += new EventHandler(this.CascadeImpactControl_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
         }
