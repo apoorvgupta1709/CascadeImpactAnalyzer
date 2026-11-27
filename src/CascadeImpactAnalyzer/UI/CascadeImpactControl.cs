@@ -957,6 +957,18 @@ Excessive POA bloat causes SQL fragmentation, increases cache invalidations, and
             }
         }
 
+        private void tsbLinkedIn_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo("https://www.linkedin.com/in/apoorv-gupta-298825185/") { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Unable to open LinkedIn profile: " + ex.Message, "LinkedIn", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
         private void tsbSponsor_Click(object sender, EventArgs e)
         {
             Process.Start(new ProcessStartInfo("https://github.com/sponsors/apoorvgupta1709") { UseShellExecute = true });

@@ -16,6 +16,7 @@ namespace CascadeImpactAnalyzer.UI
         private ToolStripMenuItem tsmiExportHtml;
         private ToolStripMenuItem tsmiExportCsv;
         private ToolStripSeparator toolStripSeparator2;
+        private ToolStripButton tsbLinkedIn;
         private ToolStripButton tsbSponsor;
         private ToolStripButton tsbClose;
 
@@ -125,6 +126,7 @@ namespace CascadeImpactAnalyzer.UI
             this.tsmiExportHtml = new ToolStripMenuItem();
             this.tsmiExportCsv = new ToolStripMenuItem();
             this.toolStripSeparator2 = new ToolStripSeparator();
+            this.tsbLinkedIn = new ToolStripButton();
             this.tsbSponsor = new ToolStripButton();
             this.tsbClose = new ToolStripButton();
 
@@ -238,6 +240,7 @@ namespace CascadeImpactAnalyzer.UI
                 this.toolStripSeparator1,
                 this.tsddbExport,
                 this.toolStripSeparator2,
+                this.tsbLinkedIn,
                 this.tsbSponsor,
                 this.tsbClose
             });
@@ -259,6 +262,13 @@ namespace CascadeImpactAnalyzer.UI
 
             this.tsmiExportCsv.Text = "📊 Export Breakdown to CSV";
             this.tsmiExportCsv.Click += new EventHandler(this.tsmiExportCsv_Click);
+
+            this.tsbLinkedIn.Alignment = ToolStripItemAlignment.Right;
+            this.tsbLinkedIn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.tsbLinkedIn.ForeColor = Color.FromArgb(10, 102, 194);
+            this.tsbLinkedIn.Text = "🔗 LinkedIn";
+            this.tsbLinkedIn.ToolTipText = "Connect with Apoorv Gupta on LinkedIn (https://www.linkedin.com/in/apoorv-gupta-298825185/)";
+            this.tsbLinkedIn.Click += new EventHandler(this.tsbLinkedIn_Click);
 
             this.tsbSponsor.Alignment = ToolStripItemAlignment.Right;
             this.tsbSponsor.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
