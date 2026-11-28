@@ -14,7 +14,7 @@
     <!-- NuGet Package Metadata -->
     <IsPackable>true</IsPackable>
     <PackageId>CascadeImpactAnalyzer</PackageId>
-    <Version>1.0.4</Version>
+    <Version>1.0.5</Version>
     <Title>Cascade Impact Analyzer</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
@@ -22,11 +22,11 @@
     <PackageProjectUrl>https://github.com/apoorvgupta1709/CascadeImpactAnalyzer</PackageProjectUrl>
     <RepositoryUrl>https://github.com/apoorvgupta1709/CascadeImpactAnalyzer</RepositoryUrl>
     <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dataverse;Cascading;BlastRadius;DeleteCascade;RestrictDelete;POAExplosion;SQLTimeout;Dynamics365;PowerApps;RelationshipAudit</PackageTags>
-    <PackageReleaseNotes>v1.0.4: Re-packaged with validated image/png logo specification for XrmToolBox Portal approval.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.0.5: Direct image/png logo URL compliance for XrmToolBox Portal validation.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageIcon>icon.png</PackageIcon>
     <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/CascadeImpactAnalyzer/main/icon.png</PackageIconUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <NoWarn>$(NoWarn);NU5048</NoWarn>
 
     <!-- Place output inside lib\net48\Plugins for XrmToolBox Tool Library -->
     <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -46,9 +46,8 @@
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
 
-  <!-- Package Icon and Readme -->
+  <!-- Package Readme -->
   <ItemGroup>
-    <None Include="icon.png" Pack="true" PackagePath="" />
     <None Include="..\..\README.md" Pack="true" PackagePath="" />
   </ItemGroup>
 
