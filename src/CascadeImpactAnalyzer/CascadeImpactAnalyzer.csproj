@@ -14,7 +14,7 @@
     <!-- NuGet Package Metadata -->
     <IsPackable>true</IsPackable>
     <PackageId>CascadeImpactAnalyzer</PackageId>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <Title>Cascade Impact Analyzer</Title>
     <Authors>Apoorv Gupta</Authors>
     <Company>Apoorv Gupta</Company>
@@ -22,7 +22,7 @@
     <PackageProjectUrl>https://github.com/apoorvgupta1709/CascadeImpactAnalyzer</PackageProjectUrl>
     <RepositoryUrl>https://github.com/apoorvgupta1709/CascadeImpactAnalyzer</RepositoryUrl>
     <PackageTags>XrmToolBox;XrmToolBoxPlugin;Dataverse;Cascading;BlastRadius;DeleteCascade;RestrictDelete;POAExplosion;SQLTimeout;Dynamics365;PowerApps;RelationshipAudit</PackageTags>
-    <PackageReleaseNotes>Initial release of Cascade Impact Analyzer: Blast Radius Simulator for all Dataverse cascade operations (Delete, Assign, Share, Unshare, Reparent, Merge), RestrictDelete Blocker Finder with direct record navigation, Interactive Cascade Behavior Tree &amp; Heatmap, POA Explosion Calculator, and SQL Deadlock/Timeout Risk Advisor.</PackageReleaseNotes>
+    <PackageReleaseNotes>v1.0.4: Re-packaged with validated image/png logo specification for XrmToolBox Portal approval.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageIcon>icon.png</PackageIcon>
     <PackageIconUrl>https://raw.githubusercontent.com/apoorvgupta1709/CascadeImpactAnalyzer/main/icon.png</PackageIconUrl>
